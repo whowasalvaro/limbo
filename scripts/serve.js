@@ -21,4 +21,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end("Not found");
   }
-}).listen(port, () => console.log(`Limbo on http://localhost:${port}`));
+}).listen(port, () => console.log(`limbo on http://localhost:${port}`));

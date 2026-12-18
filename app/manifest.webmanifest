@@ -1,6 +1,6 @@
 {
-  "name": "Limbo",
-  "short_name": "Limbo",
+  "name": "limbo",
+  "short_name": "limbo",
   "description": "Track when each of your Claude accounts gets its weekly and 5-hour usage back.",
   "start_url": "./",
   "scope": "./",

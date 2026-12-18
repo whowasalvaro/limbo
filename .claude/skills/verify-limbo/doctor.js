@@ -1,4 +1,4 @@
-// Is the Limbo instance on this port worth driving? Read-only.
+// Is the limbo instance on this port worth driving? Read-only.
 //   node .claude/skills/verify-limbo/doctor.js [port]
 import { readFile } from "node:fs/promises";
 
@@ -14,7 +14,7 @@ try {
 } catch {
   fail(`nothing listens on ${base}. Start it with: PORT=${port} npm start`);
 }
-if (!html.includes("<title>Limbo</title>")) fail(`${base} is not Limbo`);
+if (!html.includes("<title>limbo</title>")) fail(`${base} is not limbo`);
 
 // The served modules must be the files in this checkout, not another copy or a stale build.
 for (const f of ["js/main.js", "js/model.js", "style.css"]) {
