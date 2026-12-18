@@ -4,7 +4,9 @@ Thanks for helping. Issues and pull requests are welcome, in English or Spanish.
 
 ## Before you start
 
-For anything larger than a bug fix, open an issue first and describe the change. Limbo aims to stay small: a new feature has to serve the main question, "which account resets next?".
+For anything larger than a bug fix, open an issue first and describe the change. Limbo aims to stay small: a new feature has to serve the main question, "when do my limits reset?".
+
+Limbo does not accept features that connect to Claude or Anthropic services: reading usage automatically, signing in, using session or OAuth tokens, or sending messages. It also does not accept features that help get around usage limits, such as switching accounts automatically or sharing accounts. See [Fair use](README.md#fair-use).
 
 ## Set up
 

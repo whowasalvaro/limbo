@@ -22,6 +22,7 @@ Run `npm test` and `npm run check` before you call a change done. For any change
 | User-facing errors are `AppError` codes with an `error.<code>` string. | `npm run check` |
 | The data document only changes through `applyChanges()` and passes `normalize()`. | `test/model.test.js`, `test/sync.test.js` |
 | Nothing in the repository contains real emails, tokens or usage data. | Review. Fixtures use `example.com` addresses. |
+| The app never talks to Claude or Anthropic services, and no feature helps get around usage limits. | The Content Security Policy in `app/index.html` allows connections only to `api.github.com`; review for the rest. See README "Fair use". |
 
 ## Where things are
 

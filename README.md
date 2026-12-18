@@ -1,10 +1,10 @@
 # Limbo
 
-*LIMits BOard.* A Claude account that hit its limit is in limbo until its reset. Limbo shows when each of your Claude accounts gets its usage back. It tracks the weekly limit and the 5-hour window of every account, and tells you which one resets next.
+*LIMits BOard.* A Claude account that hit its limit is in limbo until its reset. Limbo shows when each of your Claude accounts gets its usage back, so you can plan your work around your limits. It tracks the weekly limit and the 5-hour window of every account you hold, such as a personal plan and an account from your company or university.
 
 It is a static web app with no server and no build step. Your data stays in your browser. If you want the same data on all your devices, you can sync it to a JSON file in a private GitHub repository that you own.
 
-Limbo is an independent project. It is not affiliated with or endorsed by Anthropic.
+Limbo is an independent project. It is not affiliated with or endorsed by Anthropic. Read [Fair use](#fair-use) before you add accounts.
 
 Each person runs their own copy. There is no shared service to sign up for.
 
@@ -65,6 +65,16 @@ If the file exists, Limbo loads it and replaces the data in this browser. If the
 - **Settings → Download backup** saves the data as JSON. **Restore backup** loads it again.
 
 The file format is documented in [docs/data-format.md](docs/data-format.md).
+
+## Fair use
+
+Limbo is a planner, not a way around Anthropic's limits.
+
+- Add only accounts you are allowed to hold under Anthropic's [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) and [Usage Policy](https://www.anthropic.com/legal/aup). Typical cases are a personal plan plus an account that an organization gives you.
+- Do not create accounts to get more usage, and do not share an account with another person. The Usage Policy forbids creating multiple accounts to circumvent product guardrails, and the Consumer Terms forbid sharing account access.
+- Limbo never connects to Claude. It does not read your usage, sign in, or send messages. You type every value yourself, so it does no automated access to Claude.
+
+You are responsible for how you use your accounts. Anthropic can limit, suspend, or close accounts that break its terms.
 
 ## Run it locally
 
