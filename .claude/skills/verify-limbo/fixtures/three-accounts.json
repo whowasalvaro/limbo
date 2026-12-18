@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "timeZone": "Europe/Madrid",
+  "accounts": [
+    { "email": "ada@example.com", "reset": "Mon 16:00", "project": "thesis", "usage": { "pct": 62, "at": "2099-01-01T00:00:00.000Z" } },
+    { "email": "grace@example.org", "reset": "Wed 10:00", "project": null, "usage": { "pct": 100, "at": "2099-01-01T00:00:00.000Z" } },
+    { "email": "alan@example.net", "reset": "Fri 02:00", "project": "web" }
+  ]
+}

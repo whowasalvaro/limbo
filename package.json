@@ -1,0 +1,14 @@
+{
+  "name": "limbo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Track when each of your Claude accounts gets its weekly and 5-hour usage back.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "check": "node scripts/check.js",
+    "start": "node scripts/serve.js"
+  }
+}

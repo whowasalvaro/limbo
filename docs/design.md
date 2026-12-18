@@ -1,0 +1,31 @@
+# Design notes
+
+These notes explain why Limbo is built the way it is. They are for contributors who want to change something structural.
+
+## Local first, with optional sync
+
+The first version was a private dashboard. A build step encrypted the data with a password and published it on GitHub Pages, and the page decrypted it in the browser. That design needs one deployment per person, a repository secret, and the data in the same repository as the code. None of that works for a public project.
+
+Limbo now separates the app from the data. One public deployment serves the app. Each person's data lives in their own browser, and optionally in a file in their own private repository. The app never sees anyone else's data, and the public repository holds no data at all.
+
+GitHub is the sync backend because the target users already have accounts there, a fine-grained token can be scoped to one repository, and every change becomes a commit they can inspect or revert. The contents API also gives optimistic concurrency for free through the file `sha`.
+
+## One file, one commit per save
+
+The private version kept accounts in a Markdown table and usage in a separate JSON file. Saving an account with new usage wrote two files in two commits, and a failure between them left the data half-updated. One JSON document makes every save atomic and lets `normalize()` validate the whole state in one place.
+
+## No build step and no dependencies
+
+The app is plain ES modules served as files. Anyone can read the code that runs, fork it, and host it on GitHub Pages without a toolchain. Tests use `node:test`, so `npm test` works on a fresh clone with no install.
+
+The modules that hold the logic (`time.js`, `model.js`, `github.js`, `store.js`) do not touch the DOM. That boundary keeps them testable in Node. The UI modules read shared state from `state.js` and render it.
+
+## GitHub Pages
+
+The app is a static page, so GitHub Pages is enough: it is free for public repositories, deploys from the same workflow that runs the tests, and needs no other account. A server would only add a place where tokens could leak.
+
+## Motion
+
+The interface follows Apple's Liquid Glass guidelines. Everything that follows a finger runs on springs (`motion.js`) that keep their velocity, so a gesture can be interrupted or redirected without a jump. Values that tune the feel live in `FEEL`. Chromium also gets real refraction through SVG displacement maps (`lens.js`); other browsers get the same shapes without the bending.
+
+Reduced motion, reduced transparency, and increased contrast are honored in `style.css` and in `Springs`, which jumps straight to its target when reduced motion is on.
