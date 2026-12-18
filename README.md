@@ -1,10 +1,12 @@
 # Limbo
 
-*LIMits BOard.* A Claude account that hit its limit is in limbo until its reset. Limbo shows when each of your Claude accounts gets its usage back, so you can plan your work around your limits. It tracks the weekly limit and the 5-hour window of every account you hold, such as a personal plan and an account from your company or university.
+*LIMits BOard.* An AI account that hit its usage limit is in limbo until it resets. Limbo shows when each of your AI subscriptions gets its usage back, so you can plan your work around your limits.
+
+It works with any service that limits usage: ChatGPT, Claude, Gemini, GitHub Copilot, Cursor, Perplexity and others. Each account has a service, a reset that repeats every day, week or month, the share of the limit you have used, and an optional temporary limit, such as a 5-hour window or a 3-hour message cap.
 
 It is a static web app with no server and no build step. Your data stays in your browser. If you want the same data on all your devices, you can sync it to a JSON file in a private GitHub repository that you own.
 
-Limbo is an independent project. It is not affiliated with or endorsed by Anthropic. Read [Fair use](#fair-use) before you add accounts.
+Limbo is an independent project. It is not affiliated with or endorsed by any AI provider. Read [Fair use](#fair-use) before you add accounts.
 
 Each person runs their own copy. There is no shared service to sign up for.
 
@@ -29,22 +31,25 @@ You can also run limbo on your computer without GitHub Pages. See [Run it locall
 
 ## What you see
 
-- **Summary.** A countdown to the next weekly reset, a ring with that account's weekly usage, a week chart with every reset, and a row of account tiles. Tap a tile to focus the card on that account.
-- **Accounts.** Every account with its next reset date, its project, and a usage meter. Accounts at 100 % move to the end.
-- **Status dot.** Green means available. Orange means the 5-hour limit ran out, with the time it comes back. Red means the weekly limit ran out.
+- **Summary.** A countdown to the next reset of any account, a ring with that account's usage, a week chart with every reset that falls this week, and a row of account tiles. Tap a tile to focus the card on that account.
+- **Accounts.** Every account with its service, its next reset date, its project, and a usage meter. Accounts at 100 % move to the end.
+- **Status dot.** Green means available. Orange means a temporary limit ran out, with the time it comes back. Red means the main limit ran out until the next reset.
 
-Limbo cannot read your usage from Claude. You enter it by hand: open an account, move the **Weekly limit** slider to the value that claude.ai shows under **Settings → Usage**, and save. A value recorded before the last weekly reset counts as 0 %.
+Limbo cannot read your usage from any service. You enter it by hand: open an account, move the **Limit used** slider to the value your plan's usage page shows, and save. A value recorded before the last reset counts as 0 %.
 
 The interface is in English and Spanish. It follows your browser language, and you can change it in **Settings**.
 
 ## Add an account
 
 1. Tap **+**.
-2. Enter the email and the day and time of the weekly reset.
-3. Optional: enter a project name and the current weekly usage.
-4. Tap the check mark.
+2. Enter the email and the service. The same email can hold accounts on several services.
+3. Choose how often the main limit resets (every day, week or month) and when.
+4. Optional: enter a project name and the current usage.
+5. Tap the check mark.
 
-Reset times use the time zone in **Settings**. It starts as your browser's time zone.
+Reset times use the time zone in **Settings**. It starts as your browser's time zone. A monthly reset on day 29, 30 or 31 moves to the last day of shorter months.
+
+When a service tells you to come back later, open the account, turn on **Limit reached** under **Temporary limit**, and enter the time it gives you.
 
 ## Sync your own devices
 
@@ -68,13 +73,13 @@ The file format is documented in [docs/data-format.md](docs/data-format.md).
 
 ## Fair use
 
-Limbo is a planner, not a way around Anthropic's limits.
+Limbo is a planner, not a way around anyone's limits.
 
-- Add only accounts you are allowed to hold under Anthropic's [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) and [Usage Policy](https://www.anthropic.com/legal/aup). Typical cases are a personal plan plus an account that an organization gives you.
-- Do not create accounts to get more usage, and do not share an account with another person. The Usage Policy forbids creating multiple accounts to circumvent product guardrails, and the Consumer Terms forbid sharing account access.
-- Limbo never connects to Claude. It does not read your usage, sign in, or send messages. You type every value yourself, so it does no automated access to Claude.
+- Add only accounts you are allowed to hold under each provider's terms. Typical cases are personal plans on different services, plus accounts that an organization gives you.
+- Do not create accounts to get more usage, and do not share an account with another person. Most providers forbid both. For example, Anthropic's [Usage Policy](https://www.anthropic.com/legal/aup) forbids creating multiple accounts to circumvent product guardrails, and OpenAI's [Terms of Use](https://openai.com/policies/terms-of-use/) forbid sharing account credentials.
+- Limbo never connects to any AI service. It does not read your usage, sign in, or send messages. You type every value yourself, so it does no automated access.
 
-You are responsible for how you use your accounts. Anthropic can limit, suspend, or close accounts that break its terms.
+You are responsible for how you use your accounts. Providers can limit, suspend, or close accounts that break their terms.
 
 ## Run it locally
 

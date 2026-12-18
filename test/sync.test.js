@@ -37,7 +37,7 @@ const memory = () => {
 };
 
 const sync = { repo: "me/data", path: "limbo.json", token: "good" };
-const docA = normalize({ version: 1, timeZone: "UTC", accounts: [{ email: "a@x.io", reset: "Mon 10:00" }] });
+const docA = normalize({ version: 2, timeZone: "UTC", accounts: [{ email: "a@x.io", service: "Claude", reset: "Mon 10:00" }] });
 
 test("read returns null for a missing file and the text otherwise", async () => {
   assert.equal(await githubFile(sync, fakeGitHub().fetch).read(), null);
@@ -64,7 +64,7 @@ test("without sync, commit saves in local storage only", async () => {
   const gh = fakeGitHub();
   const storage = memory();
   const store = createStore(storage, gh.fetch);
-  const doc = await store.commit(docA, { usage: { "a@x.io": { pct: 30 } } }, "m");
+  const doc = await store.commit(docA, { usage: { "claude|a@x.io": { pct: 30 } } }, "m");
   assert.equal(doc.accounts[0].usage.pct, 30);
   assert.deepEqual(store.loadDoc(), doc);
   assert.equal(gh.repo.puts.length, 0);
@@ -80,7 +80,7 @@ test("connect uploads local data when the file does not exist", async () => {
 });
 
 test("connect adopts an existing remote file, then commits go to it", async () => {
-  const remote = normalize({ version: 1, timeZone: "Europe/Madrid", accounts: [{ email: "r@x.io", reset: "Tue 09:00" }] });
+  const remote = normalize({ version: 2, timeZone: "Europe/Madrid", accounts: [{ email: "r@x.io", reset: "Tue 09:00" }] });
   const gh = fakeGitHub({ text: serializeDoc(remote) });
   const store = createStore(memory(), gh.fetch);
   const { doc, created } = await store.connect(sync, docA);

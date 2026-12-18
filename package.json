@@ -2,7 +2,7 @@
   "name": "limbo",
   "version": "1.0.0",
   "private": true,
-  "description": "Track when each of your Claude accounts gets its weekly and 5-hour usage back.",
+  "description": "Plan your work around the usage limits of your AI subscriptions.",
   "license": "MIT",
   "type": "module",
   "engines": { "node": ">=20" },

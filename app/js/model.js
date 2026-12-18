@@ -1,13 +1,14 @@
-// The data document: one JSON file with every account, its weekly reset and its usage.
+// The data document: one JSON file with every account, its reset and its usage.
 // Pure functions only, so the same code runs in the browser and in `node --test`.
 
-import { DAY, formatReset, isTimeZone, parseReset } from "./time.js";
+import { chartKey, formatReset, isTimeZone, parseReset } from "./time.js";
 
-export const VERSION = 1;
+export const VERSION = 2;
 export const NEAR_LIMIT = 90;
-export const FIVE_HOURS = 5 * 3600;
 export const PALETTE = ["#0a84ff", "#ff9f0a", "#30d158", "#bf5af2", "#ff375f", "#64d2ff", "#ffd60a", "#5e5ce6"];
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Suggestions for the service field. Any other name works too.
+export const SERVICES = ["ChatGPT", "Claude", "Codex", "Cursor", "Gemini", "GitHub Copilot", "Grok", "Mistral", "Perplexity", "Windsurf"];
 
 // An error the UI can translate: `code` is a key under "error." in i18n.js.
 export class AppError extends Error {
@@ -20,27 +21,33 @@ export class AppError extends Error {
 
 export const emptyDoc = (timeZone) => ({ version: VERSION, timeZone, accounts: [] });
 
+// An account is one login on one service: the same email can hold accounts on several services.
+export const idOf = ({ service, email }) => `${(service || "").toLowerCase()}|${email.toLowerCase()}`;
+
 const isInstant = (s) => typeof s === "string" && !Number.isNaN(Date.parse(s));
+const text = (s) => (typeof s === "string" && s.trim() ? s.trim() : null);
 
 // Checks a parsed document and returns a clean copy. Throws AppError("badData") on anything else.
+// Version 1 files (weekly resets only, "until5h") are upgraded on the way in.
 export function normalize(raw) {
   const bad = (why) => new AppError("badData", { why });
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.accounts)) throw bad("accounts");
-  if (raw.version !== VERSION) throw bad(`version ${raw.version}`);
+  if (raw.version !== 1 && raw.version !== VERSION) throw bad(`version ${raw.version}`);
   if (!isTimeZone(raw.timeZone)) throw bad(`timeZone ${raw.timeZone}`);
   const seen = new Set();
   const accounts = raw.accounts.map((a, i) => {
     if (!a || typeof a.email !== "string" || !EMAIL_RE.test(a.email)) throw bad(`accounts[${i}].email`);
-    if (seen.has(a.email.toLowerCase())) throw bad(`accounts[${i}].email duplicated`);
-    seen.add(a.email.toLowerCase());
     const reset = parseReset(a.reset);
     if (!reset) throw bad(`accounts[${i}].reset`);
-    const out = { email: a.email, reset: formatReset(reset.day, reset.time), project: typeof a.project === "string" && a.project.trim() ? a.project.trim() : null };
+    const out = { email: a.email, service: text(a.service), reset: formatReset(reset), project: text(a.project) };
+    if (seen.has(idOf(out))) throw bad(`accounts[${i}] duplicated`);
+    seen.add(idOf(out));
     const u = a.usage;
     if (u && typeof u === "object") {
       const usage = {};
       if (typeof u.pct === "number" && isInstant(u.at)) Object.assign(usage, { pct: Math.max(0, Math.min(100, Math.round(u.pct))), at: u.at });
-      if (isInstant(u.until5h)) usage.until5h = u.until5h;
+      const until = u.blockedUntil ?? u.until5h;
+      if (isInstant(until)) usage.blockedUntil = until;
       if (Object.keys(usage).length) out.usage = usage;
     }
     return out;
@@ -56,10 +63,10 @@ export function parseDoc(text) {
 
 export const serializeDoc = (doc) => JSON.stringify(doc, null, 2) + "\n";
 
-// Accounts ready for display: reset parsed, and a stable color by position.
-export const accountsOf = (doc) => doc.accounts.map((a, i) => ({ ...a, ...parseReset(a.reset), color: PALETTE[i % PALETTE.length] }));
+// Accounts ready for display: id, reset parsed, and a stable color by position.
+export const accountsOf = (doc) => doc.accounts.map((a, i) => ({ ...a, id: idOf(a), ...parseReset(a.reset), color: PALETTE[i % PALETTE.length] }));
 
-// Usage that still counts. A value recorded before the last weekly reset reads as 0 %.
+// Usage that still counts. A value recorded before the last reset reads as 0 %.
 export function currentUsage(account, elapsedSec, nowMs) {
   const u = account.usage;
   if (!u || typeof u.pct !== "number") return null;
@@ -67,45 +74,45 @@ export function currentUsage(account, elapsedSec, nowMs) {
   return { pct: u.pct, at: u.at };
 }
 
-// The 5-hour limit is not metered, only whether it ran out and until when. Once that time
-// passes the account is available again: the next 5-hour window starts with the next message.
+// A temporary limit (a 5-hour window, a 3-hour message cap...) is not metered, only whether it
+// ran out and when the service lets you back in. After that time the account is available again.
 export function blockedUntil(account, nowMs) {
-  const t = Date.parse(account.usage?.until5h ?? "");
+  const t = Date.parse(account.usage?.blockedUntil ?? "");
   return t > nowMs ? t : null;
 }
 
-// Validates a 5-hour reset instant typed by the user (today or tomorrow at HH:MM).
+// Validates the "back at" instant typed by the user (today or tomorrow at HH:MM).
 export function checkBlock(untilMs, nowMs) {
-  if (untilMs === null) throw new AppError("fiveHourMissing");
-  if (untilMs <= nowMs) throw new AppError("fiveHourPast");
-  if (untilMs - nowMs > (FIVE_HOURS + 60) * 1000) throw new AppError("fiveHourTooFar");
+  if (untilMs === null) throw new AppError("blockMissing");
+  if (untilMs <= nowMs) throw new AppError("blockPast");
   return new Date(untilMs).toISOString();
 }
 
-// Applies a change set and returns a new document. Changes are keyed by email, so the same
-// set can be replayed on a newer copy of the file after a write conflict.
-//   add:     [{ email, reset, project }]
-//   edit:    [{ email, reset, project }]
-//   remove:  [email]
-//   usage:   { email: { pct?, until5h? } }   until5h null clears the 5-hour block
+// Applies a change set and returns a new document. Changes are keyed by account id, so the
+// same set can be replayed on a newer copy of the file after a write conflict.
+//   add:     [{ email, service, reset, project }]
+//   edit:    [{ id, email, service, reset, project }]   id is the account's id before the edit
+//   remove:  [id]
+//   usage:   { id: { pct?, blockedUntil? } }            id after the edit; null clears the block
 //   timeZone
 export function applyChanges(doc, ch, nowIso) {
-  const key = (e) => e.toLowerCase();
-  const removed = new Set((ch.remove ?? []).map(key));
-  let accounts = doc.accounts.filter((a) => !removed.has(key(a.email))).map((a) => ({ ...a, usage: a.usage && { ...a.usage } }));
+  const removed = new Set(ch.remove ?? []);
+  let accounts = doc.accounts.filter((a) => !removed.has(idOf(a))).map((a) => ({ ...a, usage: a.usage && { ...a.usage } }));
+  const find = (id) => accounts.find((x) => idOf(x) === id);
   for (const e of ch.edit ?? []) {
-    const a = accounts.find((x) => key(x.email) === key(e.email));
-    if (a) Object.assign(a, { reset: e.reset, project: e.project || null });
+    const a = find(e.id);
+    if (a) Object.assign(a, { service: e.service || null, reset: e.reset, project: e.project || null });
   }
   for (const n of ch.add ?? []) {
-    if (!accounts.some((x) => key(x.email) === key(n.email))) accounts.push({ email: n.email, reset: n.reset, project: n.project || null });
+    const fresh = { email: n.email, service: n.service || null, reset: n.reset, project: n.project || null };
+    if (!find(idOf(fresh))) accounts.push(fresh);
   }
-  for (const [email, c] of Object.entries(ch.usage ?? {})) {
-    const a = accounts.find((x) => key(x.email) === key(email));
+  for (const [id, c] of Object.entries(ch.usage ?? {})) {
+    const a = find(id);
     if (!a) continue;
     const u = { ...a.usage };
     if (c.pct !== undefined) Object.assign(u, { pct: c.pct, at: nowIso });
-    if (c.until5h !== undefined) { if (c.until5h) u.until5h = c.until5h; else delete u.until5h; }
+    if (c.blockedUntil !== undefined) { if (c.blockedUntil) u.blockedUntil = c.blockedUntil; else delete u.blockedUntil; }
     a.usage = u;
   }
   accounts = accounts.map(({ usage, ...a }) => (usage && Object.keys(usage).length ? { ...a, usage } : a));
@@ -119,9 +126,14 @@ export function isEmptyChange(ch) {
 // "gmail.com" for "someone@gmail.com".
 export const domainOf = (email) => (email.split("@")[1] || "").toLowerCase();
 
-// Icon letter: the first letter of the label before the top-level domain ("U" for mail.uni.edu).
-export function initialOf(email) {
-  const labels = domainOf(email).split(".");
+// What to call an account in titles: its service, or the email domain.
+export const labelOf = (a) => a.service || domainOf(a.email);
+
+// Icon letter: the service's first letter, or the first letter of the label before the
+// top-level domain ("U" for mail.uni.edu).
+export function initialOf(a) {
+  if (a.service) return a.service.charAt(0).toUpperCase();
+  const labels = domainOf(a.email).split(".");
   return (labels.at(-2) || labels[0] || "?").charAt(0).toUpperCase();
 }
 
@@ -130,6 +142,5 @@ export function byNextReset(list) {
   return [...list].sort((a, b) => (a.spent - b.spent) || (a.left - b.left));
 }
 
-// Order for the week chart: Monday to Sunday by reset time. It ignores usage, so the chart
-// never reshuffles when an account hits 100 %.
-export const byWeekday = (list) => [...list].sort((a, b) => (a.day * DAY + a.sec) - (b.day * DAY + b.sec));
+// Order for the week chart. It ignores usage and time, so the chart never reshuffles.
+export const byChartOrder = (list) => [...list].sort((a, b) => chartKey(a) - chartKey(b));

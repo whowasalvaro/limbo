@@ -21,8 +21,8 @@ async function pull({ quiet = true } = {}) {
   }
 }
 
-function select(email) {
-  state.selected = state.selected === email ? null : email;   // tapping again clears it
+function select(id) {
+  state.selected = state.selected === id ? null : id;   // tapping again clears it
   render();
 }
 
@@ -38,10 +38,10 @@ function init() {
   document.addEventListener("click", (e) => {
     const acc = e.target.closest("[data-account]");
     if (acc) { openAccount(acc.dataset.account, acc); return; }
-    const target = e.target.closest("#tab-summary [data-email], #tab-summary [data-clear]");
+    const target = e.target.closest("#tab-summary [data-id], #tab-summary [data-clear]");
     if (!target) return;
     if (target.hasAttribute("data-clear")) { state.selected = null; render(); return; }
-    select(target.dataset.email);
+    select(target.dataset.id);
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;

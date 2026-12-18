@@ -12,6 +12,10 @@ There is no shared deployment on purpose. The sync token lives in the browser st
 
 GitHub is the sync backend because the target users already have accounts there, a fine-grained token can be scoped to one repository, and every change becomes a commit they can inspect or revert. The contents API also gives optimistic concurrency for free through the file `sha`.
 
+## Any service, three cadences
+
+Limbo started for one provider, with weekly resets and a 5-hour window. Providers differ: some reset daily, some monthly, and short caps last from one hour to a day. The data model therefore has a free-text `service`, a reset that is daily, weekly or monthly, and a generic temporary limit that stores only the time the account comes back. That covers the plans we know without a table of providers to keep up to date.
+
 ## One file, one commit per save
 
 The private version kept accounts in a Markdown table and usage in a separate JSON file. Saving an account with new usage wrote two files in two commits, and a failure between them left the data half-updated. One JSON document makes every save atomic and lets `normalize()` validate the whole state in one place.
