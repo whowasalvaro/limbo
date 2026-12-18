@@ -2,7 +2,7 @@
 
 ## Report a vulnerability
 
-Use [private vulnerability reporting](https://github.com/alvaro-alvarez-redondo/limbo/security/advisories/new). Do not open a public issue.
+Use [private vulnerability reporting](https://github.com/whowasalvaro/limbo/security/advisories/new). Do not open a public issue.
 
 ## What Limbo protects
 

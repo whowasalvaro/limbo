@@ -13,7 +13,7 @@ Limbo does not accept features that connect to AI services: reading usage automa
 You need Node.js 20 or later and nothing else.
 
 ```sh
-git clone https://github.com/alvaro-alvarez-redondo/limbo.git
+git clone https://github.com/whowasalvaro/limbo.git
 cd limbo
 npm start
 ```

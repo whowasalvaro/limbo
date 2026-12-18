@@ -22,7 +22,7 @@ It takes about two minutes and a GitHub account.
 Your copy changes only when you decide. To bring in later improvements, run this in a clone of your copy:
 
 ```sh
-git remote add upstream https://github.com/alvaro-alvarez-redondo/limbo.git
+git remote add upstream https://github.com/whowasalvaro/limbo.git
 git pull upstream main --allow-unrelated-histories   # only the first time needs the flag
 git push
 ```
