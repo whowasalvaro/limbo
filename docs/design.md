@@ -6,7 +6,9 @@ These notes explain why Limbo is built the way it is. They are for contributors 
 
 The first version was a private dashboard. A build step encrypted the data with a password and published it on GitHub Pages, and the page decrypted it in the browser. That design needs one deployment per person, a repository secret, and the data in the same repository as the code. None of that works for a public project.
 
-Limbo now separates the app from the data. One public deployment serves the app. Each person's data lives in their own browser, and optionally in a file in their own private repository. The app never sees anyone else's data, and the public repository holds no data at all.
+Limbo now separates the app from the data, and each person runs their own copy. The repository is a GitHub template: a person creates their own public copy and publishes it with GitHub Pages. Their data lives in their browser, and optionally in a file in a separate private repository of theirs. No copy ever sees anyone else's data, and no repository with code holds data.
+
+There is no shared deployment on purpose. The sync token lives in the browser storage of the site that runs the app, so whoever controls that site's code could read it. With their own copy, each person runs only code they can inspect, and updates only when they choose.
 
 GitHub is the sync backend because the target users already have accounts there, a fine-grained token can be scoped to one repository, and every change becomes a commit they can inspect or revert. The contents API also gives optimistic concurrency for free through the file `sha`.
 
@@ -22,7 +24,7 @@ The modules that hold the logic (`time.js`, `model.js`, `github.js`, `store.js`)
 
 ## GitHub Pages
 
-The app is a static page, so GitHub Pages is enough: it is free for public repositories, deploys from the same workflow that runs the tests, and needs no other account. A server would only add a place where tokens could leak.
+The app is a static page, so GitHub Pages is enough: it is free for public repositories, deploys from the same workflow that runs the tests, and needs no other account. A server would only add a place where tokens could leak. The deploy job runs only when Pages is enabled, so a fresh copy of the template does not start with a failed run.
 
 ## Motion
 

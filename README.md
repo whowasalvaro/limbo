@@ -6,7 +6,26 @@ It is a static web app with no server and no build step. Your data stays in your
 
 Limbo is an independent project. It is not affiliated with or endorsed by Anthropic.
 
-**Open the app:** <https://alvaro-alvarez-redondo.github.io/limbo/>
+Each person runs their own copy. There is no shared service to sign up for.
+
+## Get your own limbo
+
+It takes about two minutes and a GitHub account.
+
+1. On this repository, click **Use this template → Create a new repository**. Keep it **public**: GitHub Pages is free only for public repositories. Your data never goes into it.
+2. In your new repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Open **Actions → CI → Run workflow** and run it on `main`.
+4. When it finishes, open `https://<your-user>.github.io/<your-repository>/`. On a phone, add it to the home screen to use it as an app.
+
+Your copy changes only when you decide. To bring in later improvements, run this in a clone of your copy:
+
+```sh
+git remote add upstream https://github.com/alvaro-alvarez-redondo/limbo.git
+git pull upstream main --allow-unrelated-histories   # only the first time needs the flag
+git push
+```
+
+You can also run limbo on your computer without GitHub Pages. See [Run it locally](#run-it-locally).
 
 ## What you see
 
@@ -51,15 +70,13 @@ The file format is documented in [docs/data-format.md](docs/data-format.md).
 
 You need Node.js 20 or later. There are no dependencies to install.
 
+The workflow in `.github/workflows/ci.yml` runs the tests on every push. Once Pages is enabled, it also publishes the `app/` folder.
+
 ```sh
 npm start        # serves app/ on http://localhost:8765
 npm test         # unit tests for the data model, time math and sync
 npm run check    # syntax and translation checks
 ```
-
-## Host your own copy
-
-Fork the repository and enable GitHub Pages with **Source: GitHub Actions**. The workflow in `.github/workflows/ci.yml` runs the tests and publishes the `app/` folder on every push to `main`.
 
 ## Project layout
 

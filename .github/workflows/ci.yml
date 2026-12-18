@@ -21,7 +21,9 @@ jobs:
       - run: npm run check
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # Runs once Pages is enabled (Settings → Pages → Source: GitHub Actions), so a fresh copy
+    # of the template does not start with a failed deploy.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event.repository.has_pages
     needs: test
     runs-on: ubuntu-latest
     permissions:
