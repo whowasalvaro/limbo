@@ -31,7 +31,7 @@ You can also run limbo on your computer without GitHub Pages. See [Run it locall
 
 ## What you see
 
-- **Summary.** A countdown to the next reset of any account, a ring with that account's usage, a week chart with every reset that falls this week, and a row of account tiles. Tap a tile to focus the card on that account.
+- **Summary.** A countdown to the next reset of any account, a ring with that account's usage, a week chart with every reset that falls this week (days across, hours of the day down, and a red line with a dot at the current time), and a row of account tiles. Tap a tile to focus the card on that account.
 - **Accounts.** Every account with its service, its next reset date, its project, and a usage meter. Accounts at 100 % move to the end.
 - **Status dot.** Green means available. Orange means a temporary limit ran out, with the time it comes back. Red means the main limit ran out until the next reset.
 

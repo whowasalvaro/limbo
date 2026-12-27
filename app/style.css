@@ -518,23 +518,15 @@ section { margin-bottom: 2.25rem; }
 
 .week { display: flex; flex-direction: column; padding: 1.25rem var(--gutter) 1rem; }
 
-.wk-plot { position: relative; flex: 1; display: flex; flex-direction: column; }
+/* Days run left to right, the hours of a day run top to bottom. */
+.wk-plot { position: relative; flex: 1; min-height: 11rem; }
 
-.wk-lane {
-  position: relative;
-  display: block;
-  width: 100%;
-  flex: 1; min-height: 1.5rem;
-  padding: 0; border: 0; background: none;
-  cursor: pointer;
-}
-.wk-lane::after {
-  content: "";
-  position: absolute; left: 0; right: 0; top: 50%;
+/* 06:00, 12:00 and 18:00 */
+.wk-line {
+  position: absolute; left: 0; right: 0;
   height: 1px;
   background: var(--fill);
 }
-.wk-lane:focus-visible { outline: 2px solid var(--blue); outline-offset: 0; border-radius: 0.5rem; }
 
 .wk-grid {
   position: absolute; inset: -0.375rem 0;
@@ -547,16 +539,21 @@ section { margin-bottom: 2.25rem; }
 
 .wk-dot {
   position: absolute;
-  top: 50%;
+  left: calc(var(--x) + var(--i) * min(1rem, 100% / 7 / (var(--n) + 1)));
+  top: var(--y);
   width: 0.875rem; height: 0.875rem;
   margin: -0.4375rem 0 0 -0.4375rem;
+  padding: 0; border: 0;
+  cursor: pointer;
   border-radius: 50%;
   background: var(--c);
   z-index: 1;
 }
-.wk-lane:active .wk-dot { transform: scale(0.85); transition-duration: 80ms; }
-.has-sel .wk-lane:not(.sel) { --o-sel: var(--dim); }
-.has-sel .wk-lane.sel .wk-dot { transform: scale(1.35); }
+.wk-dot::before { content: ""; position: absolute; inset: -0.625rem -0.125rem; }   /* larger touch target */
+.wk-dot:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.wk-dot:active { transform: scale(0.85); transition-duration: 80ms; }
+.has-sel .wk-dot:not(.sel) { --o-sel: var(--dim); }
+.has-sel .wk-dot.sel { transform: scale(1.35); z-index: 2; }
 
 /* Opacity = (spent ? dim : 1) x (another one selected ? dim : 1) */
 .spent { --o-full: var(--dim); }
@@ -577,9 +574,9 @@ section { margin-bottom: 2.25rem; }
 .wk-now::before {
   content: "";
   position: absolute;
-  top: -0.25rem; left: 50%;
+  top: calc(0.375rem + (100% - 0.75rem) * var(--y)); left: 50%;   /* the line overhangs the plot by 0.375rem */
   width: 0.5rem; height: 0.5rem;
-  margin-left: -0.25rem;
+  margin: -0.25rem 0 0 -0.25rem;
   border-radius: 50%;
   background: var(--red);
 }

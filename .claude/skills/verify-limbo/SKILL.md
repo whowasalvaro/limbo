@@ -33,7 +33,7 @@ It fails unless the port serves Limbo and the served `main.js`, `model.js` and `
 
 Use any browser tool that can click, type, run JavaScript in the page and take screenshots.
 
-- Stable handles: element ids (`add-btn`, `settings-btn`, `sheet-save`, `account-pct`, `account-5h`, `account-5h-day`, `account-5h-time`, `sync-repo`, `sync-path`, `sync-token`, `sync-connect`, `set-tz`, `set-lang`), `data-f="email|project|day|time"` on account fields, `data-account="<email>"` on rows and the ring, `data-email` on tiles and week lanes, and `data-tab` on tabs.
+- Stable handles: element ids (`add-btn`, `settings-btn`, `sheet-save`, `account-pct`, `account-5h`, `account-5h-day`, `account-5h-time`, `sync-repo`, `sync-path`, `sync-token`, `sync-connect`, `set-tz`, `set-lang`), `data-f="email|project|day|time"` on account fields, `data-account="<email>"` on rows and the ring, `data-id` on tiles and week dots, and `data-tab` on tabs.
 - Accessible names come from `app/js/i18n.js` and change with the language. Prefer ids over names.
 - Click the real controls for the behavior under test. Setting a field's value is fine, but then dispatch `input` with `bubbles: true`, because the app listens for it.
 - Sheets animate with springs. Wait about 1 second after opening or closing one, or up to 3 seconds when the browser window is hidden, before you read the result.

@@ -4,7 +4,7 @@
 
 import { $, cap, esc, state, tz } from "./state.js";
 import { NEAR_LIMIT, accountsOf, blockedUntil, byChartOrder, byNextReset, currentUsage, initialOf, labelOf } from "./model.js";
-import { WEEK, clock, hm, sameDay, split, untilReset, weekPositions } from "./time.js";
+import { DAY, WEEK, clock, hm, sameDay, split, untilReset, weekPositions } from "./time.js";
 import { locale, strings, t } from "./i18n.js";
 import { redrawRowSheet } from "./sheet.js";
 import { renderDraftLive } from "./account.js";
@@ -45,13 +45,6 @@ export function nextDate(a) {
   return `${cap(p.weekday)} ${p.day} ${p.month.replace(".", "")}, ${a.time}`;
 }
 
-// "Monday 16:00", "every day 16:00", "day 1, 16:00"
-export function describeReset(a) {
-  if (a.cadence === "daily") return t("reset.daily", { time: a.time });
-  if (a.cadence === "weekly") return `${cap(strings().days[a.day])} ${a.time}`;
-  return t("reset.monthly", { day: a.day, time: a.time });
-}
-
 // When a temporary limit ends. Short: "14:35" or "tomorrow 01:10". Long: "at 14:35" or
 // "tomorrow at 01:10", to complete "back ...".
 export function backAt(ms, { long = false } = {}) {
@@ -86,21 +79,42 @@ export function render() {
   if (state.draft) renderDraftLive(now);
 }
 
-// One lane per account, with a dot at each reset that falls in this week.
+// Resets closer than this would cover each other, so they sit side by side.
+const CROWDED = 1.5 * 3600;
+
+// Every reset of this week, in day columns: { a, day, sec, i, n }, the i-th of n crowded together.
+function weekDots(accounts, now) {
+  const dots = byChartOrder(accounts)
+    .flatMap((a) => weekPositions(a, now).map((p) => ({ a, day: Math.floor(p / DAY), sec: p % DAY })))
+    .sort((x, y) => (x.day - y.day) || (x.sec - y.sec));
+  let group = [];
+  for (const dot of dots) {
+    const last = group.at(-1);
+    if (!last || last.day !== dot.day || dot.sec - last.sec >= CROWDED) group = [];
+    group.push(dot);
+    dot.group = group;
+  }
+  return dots.map(({ group: g, ...dot }) => ({ ...dot, i: g.findIndex((x) => x.a === dot.a), n: g.length }));
+}
+
+// The week runs left to right and the hours of each day run top to bottom, so a dot reads as
+// "this day, at this time". Crowded dots spread toward the middle of their day.
 function buildWeek(now) {
-  const list = byChartOrder(state.accounts).map((a) => ({ ...a, at: weekPositions(a, now) }));
-  const { dayLetters } = strings();
-  const key = list.map((a) => `${a.id}@${a.at.join(",")}:${a.color}`).join("|") + locale();
+  const dots = weekDots(state.accounts, now);
+  const { days, dayLetters } = strings();
+  const key = dots.map(({ a, day, sec }) => `${a.id}@${day},${sec}:${a.color}`).join("|") + locale();
   if (key === weekBuilt) return;
   weekBuilt = key;
   $("timeline").innerHTML = `
     <div class="wk-plot">
       <div class="wk-grid">${"<div></div>".repeat(7)}</div>
-      ${list.map((a) => `
-        <button class="wk-lane" data-id="${esc(a.id)}" aria-label="${esc(labelOf(a))}, ${esc(a.email)}, ${esc(describeReset(a))}"
-                title="${esc(labelOf(a))} · ${esc(a.email)} · ${esc(describeReset(a))}">
-          ${a.at.map((p) => `<span class="wk-dot" style="--c:${a.color};left:${(p / WEEK) * 100}%"></span>`).join("")}
-        </button>`).join("")}
+      ${[6, 12, 18].map((h) => `<div class="wk-line" style="top:${(h / 24) * 100}%"></div>`).join("")}
+      ${dots.map(({ a, day, sec, i, n }) => {
+        const label = `${esc(labelOf(a))} · ${esc(a.email)} · ${esc(cap(days[day]))} ${a.time}`;
+        const x = ((day * DAY + sec) / WEEK) * 100;
+        return `<button type="button" class="wk-dot" data-id="${esc(a.id)}" aria-label="${label}" title="${label}"
+          style="--c:${a.color};--x:${x}%;--y:${(sec / DAY) * 100}%;--i:${sec < DAY / 2 ? i : i - n + 1};--n:${n}"></button>`;
+      }).join("")}
       <div class="wk-now" id="wk-now"></div>
     </div>
     <div class="wk-days">${dayLetters.map((d, i) => `<span data-day="${i}">${d}</span>`).join("")}</div>`;
@@ -170,10 +184,12 @@ function renderHero(a) {
 }
 
 function renderWeek(now) {
-  $("wk-now").style.left = `${(now.weekSec / WEEK) * 100}%`;
+  const line = $("wk-now");
+  line.style.left = `${(now.weekSec / WEEK) * 100}%`;
+  line.style.setProperty("--y", now.sec / DAY);
   document.querySelectorAll(".wk-days span").forEach((el) => el.classList.toggle("today", Number(el.dataset.day) === now.day));
   $("timeline").classList.toggle("has-sel", !!state.selected);
-  document.querySelectorAll(".wk-lane").forEach((el) => el.classList.toggle("sel", el.dataset.id === state.selected));
+  document.querySelectorAll(".wk-dot").forEach((el) => el.classList.toggle("sel", el.dataset.id === state.selected));
 }
 
 function renderList(list) {
