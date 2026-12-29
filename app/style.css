@@ -444,9 +444,8 @@ h1 .count { margin-left: 0.25em; color: var(--label-3); font-weight: 600; }
   transition: stroke-dasharray var(--spring-t) var(--spring), stroke 300ms ease, opacity 200ms ease;
 }
 .ring.zero .ring-value { opacity: 0; }
-/* Sheet open: the ring empties and turns gray. On close it refills from zero. The leftover
+/* Sheet open: the ring empties and keeps its soft track. On close it refills from zero. The leftover
    round cap fades once the stroke has retracted. */
-.ring.out .ring-track { stroke: var(--fill); }
 .ring.out .ring-value {
   stroke-dasharray: 0 100; opacity: 0;
   transition: stroke-dasharray var(--spring-t) var(--spring), stroke 300ms ease, opacity 150ms ease 380ms;

@@ -173,7 +173,7 @@ export function redrawRowSheet() {
 }
 
 // The account leaves with the card but leaves no hole: the list closes behind it and opens
-// again to receive it. The ring stays gray and empty, like the mold it came from.
+// again to receive it. The ring stays empty, like the mold it came from.
 function leaveSpot(sh, g) {
   if (sh.round) {
     // It refills when the card is almost the ring again, original and copy together, so the
