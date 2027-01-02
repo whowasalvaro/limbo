@@ -1,13 +1,13 @@
 // The account sheet: service, reset schedule, usage, temporary limit and project.
 
 import { $, cap, esc, state, store, toast, tz } from "./state.js";
-import { AppError, EMAIL_RE, PALETTE, SERVICES, blockedUntil, checkBlock, idOf, initialOf, isEmptyChange, labelOf } from "./model.js";
+import { AppError, EMAIL_RE, SERVICES, checkBlock, idOf, isEmptyChange, labelOf } from "./model.js";
 import { CADENCES, clock, formatReset, hm, instantAt, leftText, sameDay } from "./time.js";
 import { FEEL, Springs, clamp, resist } from "./motion.js";
-import { KNOB_LENS, canRefract, updateRefractMap } from "./lens.js";
 import { errorText, strings, t } from "./i18n.js";
 import { closeSheet, openSheet } from "./sheet.js";
-import { nextDate, render, setDoc, snapshot } from "./views.js";
+import { render, setDoc, snapshot, whenText } from "./views.js";
+import { whenOf } from "./week.js";
 
 // An instant -> { blockDay: 0 today or 1 tomorrow, blockAt: "HH:MM" } for the temporary-limit fields.
 const whenBack = (ms) => ({ blockDay: sameDay(tz(), ms, Date.now()) ? 0 : 1, blockAt: hm(tz(), ms) });
@@ -17,17 +17,16 @@ export function openAccount(id, from = null) {
   if (id && !a) return;
   const later = Date.now() + 3 * 3600e3;
   if (a) {
-    const b = blockedUntil(a, Date.now());
     state.draft = { isNew: false, orig: a, email: a.email, service: a.service || "", cadence: a.cadence,
       wday: a.cadence === "weekly" ? a.day : 0, mday: a.cadence === "monthly" ? a.day : 1, time: a.time, project: a.project || "",
-      color: a.color, removed: false, pct: a.use ? a.use.pct : 0, hasPct: !!a.use, pctDirty: false,
-      blocked: !!b, ...whenBack(b || later), blockDirty: false };
+      removed: false, pct: a.use ? a.use.pct : 0, hasPct: !!a.use, pctDirty: false,
+      blocked: !!a.blocked, ...whenBack(a.blocked || later), blockDirty: false };
   } else {
     state.draft = { isNew: true, email: "", service: "", cadence: "weekly", wday: 0, mday: 1, time: "00:00", project: "",
-      color: PALETTE[state.accounts.length % PALETTE.length], removed: false, pct: 0, hasPct: false, pctDirty: false,
+      removed: false, pct: 0, hasPct: false, pctDirty: false,
       blocked: false, ...whenBack(later), blockDirty: false };
   }
-  $("sheet-title").textContent = a ? labelOf(a) : t("sheet.new");
+  $("sheet-title").textContent = a ? a.name : t("sheet.new");
   renderDraft();
   renderDraftLive(clock(tz()));
 
@@ -44,19 +43,17 @@ function renderDraft() {
   const days = strings().days;
   body.classList.toggle("removing", f.removed);
   body.innerHTML = `
-    <div class="account-top editable" style="--c:${f.color}">
-      <span class="icon" aria-hidden="true">${f.isNew ? "+" : esc(initialOf(f.orig))}</span>
-      <p class="account-email">${esc(f.isNew ? t("sheet.new") : f.email)}</p>
-      <p class="account-when" id="account-when">${f.isNew ? esc(t("sheet.newHint")) : ""}</p>
-      ${f.isNew ? "" : `<span class="account-left" id="account-left"></span>`}
+    <div class="account-top editable">
+      ${f.isNew ? `<p class="account-when">${esc(t("sheet.newHint"))}</p>` : `<p class="account-email">${esc(f.email)}</p>
+      <p class="account-when" id="account-when"></p>`}
     </div>
 
     <h3 class="section-title">${esc(t("sheet.usage"))}</h3>
     <div class="group editable">
-      <div class="slider-row" id="account-slider" style="--c:${f.color};--p:${f.pct}">
+      <div class="slider-row" id="account-slider" style="--p:${f.pct}">
         <div class="slider-top">
           <span class="slider-name">${esc(t("sheet.usageLimit"))}</span>
-          <output class="slider-val" id="account-val">${f.hasPct || f.pctDirty ? `${f.pct} %` : "—"}</output>
+          <output class="slider-val" id="account-val">${f.hasPct || f.pctDirty ? t("pct", { pct: f.pct }) : "—"}</output>
         </div>
         <div class="slider">
           <span class="rail" aria-hidden="true"></span>
@@ -108,14 +105,11 @@ function renderDraft() {
     <p class="section-foot">${esc(t(f.removed ? "sheet.removeFoot" : "sheet.applyFoot"))}</p>`}`;
 }
 
-// The sheet's countdown, every second.
+// The line with the main reset, every second.
 export function renderDraftLive(now) {
   const el = $("account-when");
-  if (!el || !state.draft || state.draft.isNew) return;
-  const a = snapshot(now).find((x) => x.id === state.draft.orig.id);
-  if (!a) return;
-  el.textContent = nextDate(a);
-  $("account-left").textContent = t("sheet.resetIn", { left: leftText(a.left) });
+  const a = el && snapshot(now).find((x) => x.id === state.draft.orig.id);
+  if (a) el.textContent = t("sheet.renewsIn", { when: whenText(whenOf(a, now, tz()).reset, now), left: leftText(a.left) });
 }
 
 // The pending change set, or an AppError naming what is missing.
@@ -162,8 +156,12 @@ async function save() {
 
   btn.disabled = true; btn.classList.add("busy"); btn.setAttribute("aria-label", t("saving"));
   try {
-    setDoc(await store.commit(state.doc, ch, commitMessage(ch)));
-    render();                                  // before closing, so the sheet returns to the updated row
+    const doc = await store.commit(state.doc, ch, commitMessage(ch));
+    // A new service changes the account's id: keep showing that account.
+    const edited = ch.edit.find((x) => x.id === state.selected);
+    if (edited) state.selected = idOf(edited);
+    setDoc(doc);
+    render();
     closeSheet();
     toast(t(ch.remove.length ? "toast.removed" : ch.add.length ? "toast.added" : "toast.saved"));
   } catch (ex) {
@@ -177,12 +175,11 @@ async function save() {
 // Slider knob. The gesture belongs to this code, not to the native input: with the pointer
 // captured, the value comes from the horizontal position only, so the finger can leave the
 // track and keep moving (Safari's native slider stopped following it). The input stays for
-// keyboard and screen readers. While dragged, the knob is real glass refracting the track.
+// keyboard and screen readers.
 let knobDrag = null;
 let knobMove = null;             // { wrap, s, sx, sy }: knob springs (position, lift, stretch)
 function knobSprings(wrap, value) {
   const row = wrap.closest(".slider-row"), knob = wrap.querySelector(".knob");
-  const lens = $("lg-refract-knob").querySelector("feDisplacementMap");
   return new Springs({
     p: { x: value, response: 0.12, damping: 0.9 },
     lift: { response: 0.3, damping: 0.84 },
@@ -190,17 +187,12 @@ function knobSprings(wrap, value) {
     px: {}, py: {},                // the finger's pull off the track, in knob widths and heights
   }, ({ p, lift, st, px, py }) => {
     st.to = resist(Math.abs(p.v) * 0.0009, FEEL.knob.stretch);
-    const l = lift.x, L = clamp(l, 0, 1);
+    const l = lift.x;
     row.style.setProperty("--p", clamp(p.x, 0, 100).toFixed(2));
     const lx = px.x * knobMove.sx, ly = py.x * knobMove.sy;
     knob.style.transform = `translate(${(px.x * 50).toFixed(2)}%, ${(py.x * 50).toFixed(2)}%) `
       + `scale(${(1 + FEEL.knob.w * l + st.x + lx - ly * 0.25).toFixed(4)}, ${(1 + FEEL.knob.h * l - st.x * 0.4 + ly - lx * 0.4).toFixed(4)})`;
-    knob.style.setProperty("--lift", L.toFixed(3));
-    const v = clamp(p.v / 250, -1, 1);
-    knob.style.setProperty("--ha", `${(-50 + v * 45).toFixed(1)}deg`);
-    knob.style.setProperty("--hv", Math.abs(v).toFixed(2));
-    if (canRefract) lens.setAttribute("scale", (KNOB_LENS.range * L).toFixed(1));
-    wrap.classList.toggle("dragging", lift.to > 0 || L > 0.25);
+    wrap.classList.toggle("dragging", lift.to > 0 || l > 0.25);
   });
 }
 function setSliderFrom(e) {
@@ -237,7 +229,7 @@ export function initAccount() {
       f.pct = Number(el.value);
       f.pctDirty = true;
       if (!knobDrag) { knobMove = null; $("account-slider").style.setProperty("--p", el.value); }   // keyboard
-      $("account-val").textContent = `${el.value} %`;
+      $("account-val").textContent = t("pct", { pct: el.value });
       return;
     }
     if (el.id === "account-block") {
@@ -250,7 +242,6 @@ export function initAccount() {
     const field = el.dataset.f;
     if (!field) return;
     f[field] = field === "wday" || field === "mday" ? Number(el.value) : el.value.trim();
-    if (field === "email") body.querySelector(".account-email").textContent = f.email || t("sheet.new");
     if (field === "cadence") {
       body.querySelector('[data-f="wday"]').hidden = f.cadence !== "weekly";
       body.querySelector('[data-f="mday"]').hidden = f.cadence !== "monthly";
@@ -278,7 +269,6 @@ export function initAccount() {
     const grab = onKnob ? e.clientX - kx : kw / 2;
     try { wrap.setPointerCapture(e.pointerId); } catch { /* pointer already released */ }
     inp.focus({ preventScroll: true });
-    updateRefractMap(kw, knob.offsetHeight, "lg-refract-knob", KNOB_LENS);
     if (knobMove?.wrap !== wrap) knobMove = { wrap, sx: 1, sy: 1, s: knobSprings(wrap, Number(inp.value)) };
     knobMove.s.to("lift", 1);
     knobDrag = { id: e.pointerId, inp, rect, kw, kh: knob.offsetHeight, mid: rect.top + rect.height / 2, grab };

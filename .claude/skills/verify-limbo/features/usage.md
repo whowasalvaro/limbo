@@ -3,22 +3,22 @@
 ## Sub-features
 
 - The slider in the account sheet sets `usage.pct` and stamps `usage.at`.
-- The summary ring, the tile ring and the list meter show the value; 90 % and above turn red.
-- 100 % marks the account as spent: red dot, dimmed, moved to the end of the list.
+- The bar of the top terrace and the mark of the account show the value.
+- 100 % marks the account as used up: a full mark with a bar across, name in regular weight, last in the list of Settings, and skipped by the top terrace.
 - A value recorded before the last reset shows as 0 %, for daily, weekly and monthly resets.
 
 ## How to get to it (user POV)
 
-Open an account from the **Accounts** tab or tap the ring on the summary card. Drag **Limit used** and save.
+Tap an account, then **Edit**. Drag **Limit used** and save.
 
 ## Driving it with a browser tool
 
 1. Seed `fixtures/three-accounts.json`.
-2. Open `[data-account="github copilot|alan@example.net"]` on the **Accounts** tab.
+2. Open `#settings-btn`, click `[data-pick="github copilot|alan@example.net"]`, then `#edit-btn`.
 3. Drag the knob, or set `#account-pct` and dispatch `input`. `#account-val` shows the value.
 4. Click `#sheet-save`, then read back the stored document: `usage.pct` and a fresh `usage.at`.
-5. Check the row's `.usage-pct` text and `.meter > span` width. Set 100 and check the row gains class `spent` and moves last.
-6. For the reset rule, seed a daily account whose `usage.at` is yesterday and check the row shows `0 %`.
+5. Check `#hero-used` and the width of `.meter i`. Set 100 and check `#hero-title` says "is back in".
+6. For the reset rule, seed a daily account whose `usage.at` is yesterday and check `#hero-used` says "0% used".
 
 ## Gotchas
 

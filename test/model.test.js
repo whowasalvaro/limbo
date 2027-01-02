@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   AppError, accountsOf, applyChanges, blockedUntil, byNextReset, checkBlock, currentUsage,
-  emptyDoc, idOf, initialOf, isEmptyChange, labelOf, normalize, parseDoc, serializeDoc,
+  emptyDoc, idOf, isEmptyChange, labelOf, namesOf, normalize, parseDoc, serializeDoc,
 } from "../app/js/model.js";
 
 const doc = () => normalize({
@@ -103,15 +103,20 @@ test("applyChanges changes the time zone and rejects an invalid one", () => {
 
 test("display helpers", () => {
   const list = accountsOf(doc());
-  assert.equal(list[0].color, "#0a84ff");
   assert.equal(list[1].cadence, "monthly");
   assert.equal(list[2].day, 4);
-  assert.equal(initialOf(list[1]), "C");
-  assert.equal(initialOf({ email: "x@mail.uni.edu", service: null }), "U");
   assert.equal(labelOf(list[2]), "example.org");
   const sorted = byNextReset([{ id: "late", left: 9, spent: false }, { id: "spent", left: 1, spent: true }, { id: "soon", left: 5, spent: false }]);
   assert.deepEqual(sorted.map((a) => a.id), ["soon", "late", "spent"]);
   assert.ok(isEmptyChange({ add: [], usage: {} }));
   assert.ok(!isEmptyChange({ timeZone: "UTC" }));
   assert.deepEqual(emptyDoc("UTC"), { version: 2, timeZone: "UTC", accounts: [] });
+});
+
+test("accounts that share a service are named by what tells them apart", () => {
+  const a = (service, email, project = null) => ({ service, email, project });
+  assert.deepEqual(namesOf([a("Claude", "ada@example.com"), a("ChatGPT", "ada@example.com")]), ["Claude", "ChatGPT"]);
+  assert.deepEqual(namesOf([a("Claude", "ada@example.com", "thesis"), a("claude", "ada@example.org", "web")]), ["Claude · thesis", "claude · web"]);
+  assert.deepEqual(namesOf([a("Claude", "ada@example.com", "thesis"), a("Claude", "alan@example.com")]), ["Claude · ada", "Claude · alan"]);
+  assert.deepEqual(namesOf([a("Claude", "ada@example.com"), a("Claude", "ada@example.org")]), ["Claude · ada@example.com", "Claude · ada@example.org"]);
 });

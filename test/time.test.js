@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DAY, WEEK, chartKey, clock, formatReset, instantAt, leftText, parseReset, sameDay, untilReset, weekPositions } from "../app/js/time.js";
+import { DAY, WEEK, clock, formatReset, instantAt, leftText, parseReset, sameDay, untilReset } from "../app/js/time.js";
 
 test("parseReset reads daily, weekly and monthly resets", () => {
   assert.deepEqual(parseReset("16:00"), { cadence: "daily", day: null, sec: 57600, time: "16:00" });
@@ -45,19 +45,6 @@ test("monthly resets follow the calendar and clamp to short months", () => {
   const r = untilReset(parseReset("31 00:00"), feb10);
   assert.equal(r.left, 18 * DAY);                                        // 28 February
   assert.equal(r.elapsed, 10 * DAY);                                     // 31 January
-});
-
-test("weekPositions puts every reset of the current week on the chart", () => {
-  const now = clock("UTC", Date.UTC(2026, 11, 16, 10, 0, 0));           // Wednesday 16 December
-  assert.deepEqual(weekPositions(parseReset("Fri 02:00"), now), [4 * DAY + 2 * 3600]);
-  assert.equal(weekPositions(parseReset("08:00"), now).length, 7);
-  assert.deepEqual(weekPositions(parseReset("15 12:00"), now), [1 * DAY + 12 * 3600]);   // Tuesday the 15th
-  assert.deepEqual(weekPositions(parseReset("1 00:00"), now), []);                        // not this week
-});
-
-test("chartKey orders daily, then weekly, then monthly", () => {
-  const keys = ["10 00:00", "Tue 00:00", "23:00", "Mon 09:00"].map((s) => chartKey(parseReset(s)));
-  assert.deepEqual([...keys].sort((a, b) => a - b), [keys[2], keys[3], keys[1], keys[0]]);
 });
 
 test("leftText picks the two largest units", () => {

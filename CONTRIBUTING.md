@@ -22,7 +22,7 @@ Open <http://localhost:8765>. Edit files in `app/` and reload the page.
 
 ## Make a change
 
-1. Keep logic in the pure modules (`time.js`, `model.js`, `github.js`, `store.js`) and cover it with a test in `test/`.
+1. Keep logic in the pure modules (`time.js`, `week.js`, `model.js`, `github.js`, `store.js`) and cover it with a test in `test/`.
 2. Put every UI string in `app/js/i18n.js`, in English and in Spanish.
 3. If you change the data format, update `normalize()` in `model.js` and `docs/data-format.md` together.
 4. Run `npm test` and `npm run check`.

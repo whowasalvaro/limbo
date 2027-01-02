@@ -1,11 +1,9 @@
 // The data document: one JSON file with every account, its reset and its usage.
 // Pure functions only, so the same code runs in the browser and in `node --test`.
 
-import { chartKey, formatReset, isTimeZone, parseReset } from "./time.js";
+import { formatReset, isTimeZone, parseReset } from "./time.js";
 
 export const VERSION = 2;
-export const NEAR_LIMIT = 90;
-export const PALETTE = ["#0a84ff", "#ff9f0a", "#30d158", "#bf5af2", "#ff375f", "#64d2ff", "#ffd60a", "#5e5ce6"];
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Suggestions for the service field. Any other name works too.
 export const SERVICES = ["ChatGPT", "Claude", "Codex", "Cursor", "Gemini", "GitHub Copilot", "Grok", "Mistral", "Perplexity", "Windsurf"];
@@ -63,8 +61,11 @@ export function parseDoc(text) {
 
 export const serializeDoc = (doc) => JSON.stringify(doc, null, 2) + "\n";
 
-// Accounts ready for display: id, reset parsed, and a stable color by position.
-export const accountsOf = (doc) => doc.accounts.map((a, i) => ({ ...a, id: idOf(a), ...parseReset(a.reset), color: PALETTE[i % PALETTE.length] }));
+// Accounts ready for display: id, name, and the reset parsed.
+export function accountsOf(doc) {
+  const names = namesOf(doc.accounts);
+  return doc.accounts.map((a, i) => ({ ...a, id: idOf(a), name: names[i], ...parseReset(a.reset) }));
+}
 
 // Usage that still counts. A value recorded before the last reset reads as 0 %.
 export function currentUsage(account, elapsedSec, nowMs) {
@@ -129,18 +130,20 @@ export const domainOf = (email) => (email.split("@")[1] || "").toLowerCase();
 // What to call an account in titles: its service, or the email domain.
 export const labelOf = (a) => a.service || domainOf(a.email);
 
-// Icon letter: the service's first letter, or the first letter of the label before the
-// top-level domain ("U" for mail.uni.edu).
-export function initialOf(a) {
-  if (a.service) return a.service.charAt(0).toUpperCase();
-  const labels = domainOf(a.email).split(".");
-  return (labels.at(-2) || labels[0] || "?").charAt(0).toUpperCase();
+// A short name for each account. Accounts that share a label also show what tells them apart:
+// the project, the part of the email before the @, or the whole email.
+export function namesOf(accounts) {
+  const labels = accounts.map(labelOf);
+  const ways = [(a) => a.project, (a) => a.email.split("@")[0], (a) => a.email];
+  return accounts.map((a, i) => {
+    const same = accounts.filter((_, j) => labels[j].toLowerCase() === labels[i].toLowerCase());
+    if (same.length === 1) return labels[i];
+    const way = ways.find((w) => same.every(w) && new Set(same.map((x) => w(x).toLowerCase())).size === same.length);
+    return `${labels[i]} · ${way(a)}`;
+  });
 }
 
 // Order for the lists: soonest reset first, accounts at 100 % last.
 export function byNextReset(list) {
   return [...list].sort((a, b) => (a.spent - b.spent) || (a.left - b.left));
 }
-
-// Order for the week chart. It ignores usage and time, so the chart never reshuffles.
-export const byChartOrder = (list) => [...list].sort((a, b) => chartKey(a) - chartKey(b));

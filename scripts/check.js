@@ -23,7 +23,7 @@ for (const l of others) {
   for (const k of b) if (!a.has(k)) problems.push(`i18n: "${k}" missing in ${base}`);
 }
 for (const l of Object.keys(STRINGS)) {
-  if (STRINGS[l].days.length !== 7 || STRINGS[l].dayLetters.length !== 7) problems.push(`i18n: ${l} needs 7 days`);
+  if (STRINGS[l].days.length !== 7) problems.push(`i18n: ${l} needs 7 days`);
 }
 
 const used = new Set();

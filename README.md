@@ -31,17 +31,28 @@ You can also run limbo on your computer without GitHub Pages. See [Run it locall
 
 ## What you see
 
-- **Summary.** A countdown to the next reset of any account, a ring with that account's usage, a week chart with every reset that falls this week (days across, hours of the day down, and a red line with a dot at the current time), and a row of account tiles. Tap a tile to focus the card on that account.
-- **Accounts.** Every account with its service, its next reset date, its project, and a usage meter. Accounts at 100 % move to the end.
-- **Status dot.** Green means available. Orange means a temporary limit ran out, with the time it comes back. Red means the main limit ran out until the next reset.
+The page is a stack of terraces that go down into the week.
 
-Limbo cannot read your usage from any service. You enter it by hand: open an account, move the **Limit used** slider to the value your plan's usage page shows, and save. A value recorded before the last reset counts as 0 %.
+- **The top terrace** counts down to the next renewal among the accounts you can use now. It skips accounts that are out. If all of them are out, it shows the first one to come back.
+- **The next seven days** follow, one terrace each, starting today. Every account sits on the day it renews, earlier hours to the left. If a day has more than fits, tap it to see the list.
+- **Tap an account** to see it in the top terrace and edit it.
+- **Settings** lists every account, including those that renew a week away or later and do not appear in the calendar.
+
+The mark next to each account shows its state:
+
+| Mark | State |
+|---|---|
+| A circle that fills with use, name in bold | You can use it. The time is its next renewal. |
+| A full circle with a bar across | 100 % used. The time is when it comes back. |
+| A pause sign | A temporary limit ran out. The time is when it comes back. |
+
+Limbo cannot read your usage from any service. You enter it by hand: tap an account, tap **Edit**, move the **Limit used** slider to the value your plan's usage page shows, and save. A value recorded before the last reset counts as 0 %.
 
 The interface is in English and Spanish. It follows your browser language, and you can change it in **Settings**.
 
 ## Add an account
 
-1. Tap **+**.
+1. Tap **+** at the top right.
 2. Enter the email and the service. The same email can hold accounts on several services.
 3. Choose how often the main limit resets (every day, week or month) and when.
 4. Optional: enter a project name and the current usage.
@@ -49,7 +60,7 @@ The interface is in English and Spanish. It follows your browser language, and y
 
 Reset times use the time zone in **Settings**. It starts as your browser's time zone. A monthly reset on day 29, 30 or 31 moves to the last day of shorter months.
 
-When a service tells you to come back later, open the account, turn on **Limit reached** under **Temporary limit**, and enter the time it gives you.
+When a service tells you to come back later, open the account, tap **Edit**, turn on **Limit reached** under **Temporary limit**, and enter the time it gives you.
 
 ## Sync your own devices
 
@@ -102,18 +113,18 @@ app/                 the web app, served as is
   js/
     main.js          entry point
     time.js          week arithmetic in a time zone        (pure, tested)
+    week.js          what the summary shows, and where     (pure, tested)
     model.js         data document and change sets         (pure, tested)
     github.js        GitHub contents API client            (tested with a fake)
     store.js         local storage and sync                (tested with a fake)
     i18n.js          English and Spanish strings
-    views.js         summary, week chart and lists
+    views.js         top terrace, week and lists
     account.js       account sheet
     settings.js      settings sheet
     sheet.js         sheet physics
-    tabs.js          tab bar
-    gestures.js      switches and glass buttons
+    gestures.js      switches
     motion.js        springs
-    lens.js          refraction maps
+  fonts/             Instrument Sans, under the SIL Open Font License
 test/                node:test suites
 scripts/             local server and static checks
 docs/                data format and design notes

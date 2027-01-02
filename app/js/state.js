@@ -7,8 +7,7 @@ export const store = createStore();
 export const state = {
   doc: null,        // the data document (see model.js)
   accounts: [],     // accountsOf(doc)
-  selected: null,   // id picked in the summary, or null for "next to reset"
-  tab: "summary",
+  selected: null,   // id picked in the summary, or null for "next to renew"
   draft: null,      // the account being edited in the sheet
 };
 

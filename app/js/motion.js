@@ -4,31 +4,15 @@ export const calm = matchMedia("(prefers-reduced-motion: reduce)");
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 // Rubber band: follows 1:1 at first, then resists more and more, never beyond max.
 export const resist = (o, max) => (max * o) / (Math.abs(o) + max);
-export const smooth = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-// The feel of all motion in one place. It should read as liquid without drawing attention.
+// The feel of all motion in one place. It should feel alive without drawing attention.
 // damping 1 = no bounce, 0.8 = one barely visible bounce, below 0.6 = jelly.
 export const FEEL = {
-  drop: { w: 0.2, h: 0.4, settle: 0.84, stretch: 0.2, wobble: 0.66, pullX: 0.22, pullY: 0.1 },   // tab bar drop
-  knob: { w: 0.3, h: 0.26, stretch: 0.16, wobble: 0.66, pullX: 0.16, pullY: 0.08 },              // slider knob
-  button: { fab: 12, small: 6, wide: 4, stretch: 0.1 },                                          // px a held button follows the finger
+  knob: { w: 0.3, h: 0.26, stretch: 0.16, wobble: 0.66, pullX: 0.16, pullY: 0.08 },   // slider knob
   release: 0.74,                                   // damping when anything is let go
-  sheet: { birth: 0.8, move: 0.88, bulge: 3 },
+  sheet: 0.88,                                     // damping of a sheet's top edge
   switchPull: 6,
 };
-
-// Spring -> { duration, easing } for the Web Animations API, which runs on the compositor.
-// v0 is the initial velocity in distances per second, so an animation continues a flick.
-export function springEasing({ response = 0.36, damping = 1, v0 = 0 } = {}) {
-  const w = (2 * Math.PI) / response, a = damping * w, under = damping < 1;
-  const wd = under ? w * Math.sqrt(1 - damping * damping) : 0;
-  const B = under ? (a - v0) / wd : w - v0;
-  const y = (t) => 1 - Math.exp(-a * t) * (under ? Math.cos(wd * t) + B * Math.sin(wd * t) : 1 + B * t);
-  const T = under ? Math.log((1 + Math.abs(B)) * 1000) / a : 9.2 / w;
-  const n = Math.max(24, Math.ceil(T * 60));
-  const pts = Array.from({ length: n + 1 }, (_, i) => (i === 0 ? 0 : i === n ? 1 : +y((T * i) / n).toFixed(4)));
-  return { duration: T * 1000, easing: CSS.supports("transition-timing-function", "linear(0, 1)") ? `linear(${pts.join(", ")})` : "cubic-bezier(0.2, 0.9, 0.3, 1)" };
-}
 
 // Live springs for things that follow the finger. Each channel chases its target (`to`) and
 // keeps its velocity, so it can be redirected mid-flight without a jump. The loop runs only

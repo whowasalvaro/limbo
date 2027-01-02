@@ -87,20 +87,6 @@ export function untilReset(r, now) {
   return { left: monthlyFrom(r, now, k), elapsed: -monthlyFrom(r, now, k - 1) };
 }
 
-// Where the resets fall in the current week (Monday 00:00 = 0), in seconds.
-export function weekPositions(r, now) {
-  if (r.cadence === "daily") return DAY_CODES.map((_, i) => i * DAY + r.sec);
-  const { left, elapsed } = untilReset(r, now);
-  return [now.weekSec - elapsed, now.weekSec + left].filter((p) => p >= 0 && p < WEEK);
-}
-
-// A stable order for the week chart: daily first, then weekly by weekday, then monthly by date.
-export function chartKey(r) {
-  if (r.cadence === "daily") return r.sec - DAY;
-  if (r.cadence === "weekly") return r.day * DAY + r.sec;
-  return WEEK + r.day * DAY + r.sec;
-}
-
 export const split = (sec) => ({
   d: Math.floor(sec / DAY),
   h: Math.floor((sec % DAY) / 3600),

@@ -1,4 +1,4 @@
-// Settings sheet: GitHub sync, time zone, language and backups.
+// Settings sheet: the list of accounts, GitHub sync, time zone, language and backups.
 
 import { $, esc, state, store, toast } from "./state.js";
 import { AppError, emptyDoc, parseDoc, serializeDoc } from "./model.js";
@@ -7,8 +7,7 @@ import { DEFAULT_PATH } from "./store.js";
 import { LANGS, errorText, langPref, setLang, t, translate } from "./i18n.js";
 import { localTimeZone } from "./time.js";
 import { openSheet } from "./sheet.js";
-import { invalidate, render, setDoc } from "./views.js";
-import { showTab } from "./tabs.js";
+import { accountList, invalidate, render, setDoc } from "./views.js";
 
 const zones = () => {
   const list = Intl.supportedValuesOf?.("timeZone") ?? [];
@@ -16,6 +15,9 @@ const zones = () => {
 };
 
 export function syncSettings() {
+  $("accounts").hidden = !state.accounts.length;
+  $("account-list").innerHTML = accountList();
+
   const sync = store.loadSync();
   $("sync-repo").value = sync?.repo ?? "";
   $("sync-path").value = sync?.path ?? "";
@@ -108,7 +110,6 @@ export function initSettings() {
     translate();
     invalidate();
     syncSettings();
-    showTab(state.tab, { instant: true });
     render();
   });
   $("data-export").addEventListener("click", download);
