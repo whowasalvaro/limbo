@@ -35,3 +35,9 @@ The app is a static page, so GitHub Pages is enough: it is free for public repos
 The interface follows Apple's Liquid Glass guidelines. Everything that follows a finger runs on springs (`motion.js`) that keep their velocity, so a gesture can be interrupted or redirected without a jump. Values that tune the feel live in `FEEL`. Chromium also gets real refraction through SVG displacement maps (`lens.js`); other browsers get the same shapes without the bending.
 
 Reduced motion, reduced transparency, and increased contrast are honored in `style.css` and in `Springs`, which jumps straight to its target when reduced motion is on.
+
+## Logo
+
+In Dante's *Inferno*, Limbo is the first and outermost circle of a pit, where souls wait suspended. The logo is that pit seen from above: the white outer ring is Limbo, the dot in its gap is a suspended soul, and the darker circles are the ones below. The ring also repeats the usage ring of the summary.
+
+`app/icon.svg` is the source. The PNG files are the same drawing without the rounded corners (`rx`), because each system applies its own mask. Everything stays inside the central 80 % that maskable icons keep.
