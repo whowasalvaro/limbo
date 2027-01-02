@@ -35,12 +35,12 @@ The app is a static page, so GitHub Pages is enough: it is free for public repos
 The page answers two questions: what renews next, and when does the rest come back. The top terrace answers the first. The seven terraces below answer the second, one per day, and going down means going forward in time. The name comes from Dante's *Inferno*, a descent through levels; the shape is the only reference to it.
 
 - **Days start today, not on Monday**, so no space goes to days that have passed. Each account shows only its next renewal.
-- **Every day has the same height.** A day with more accounts than fit groups them in one button. The top terrace takes all the extra space.
+- **Every day has the same height.** A day with more accounts than fit groups them in one button. The top terrace takes all the extra space. On short screens the days shrink to 44 px before the page scrolls.
 - **Nothing floats over the calendar.** A floating **+** would cover late renewals of the last day, so the actions are in the top terrace.
 - **State never depends on color.** Marks differ in shape and names in weight, because the background changes with every day.
 - **Renewals a week away or more are only in Settings.** A weekday would be ambiguous for them.
 
-Text has a contrast of at least 4.5:1 on its terrace, and targets measure 48 px. Check both when you change a color or a size. At night the days dim and the top terrace does not. With very large text the days become lists.
+Text has a contrast of at least 4.5:1 on its terrace, and targets measure 48 px, or 44 px on the shortest screens. Check both when you change a color or a size. At night the days dim and the top terrace does not. With very large text the days become lists.
 
 The font is served from `app/fonts/`, because the Content Security Policy allows no other origin.
 

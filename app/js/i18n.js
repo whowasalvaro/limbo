@@ -5,6 +5,7 @@ export const STRINGS = {
   en: {
     locale: "en-GB",
     days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    daysShort: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     "aria.week": "Next seven days",
     "edit": "Edit",
     "showNext": "Show next renewal",
@@ -123,6 +124,7 @@ export const STRINGS = {
   es: {
     locale: "es-ES",
     days: ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"],
+    daysShort: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
     "aria.week": "Próximos siete días",
     "edit": "Editar",
     "showNext": "Ver la próxima renovación",

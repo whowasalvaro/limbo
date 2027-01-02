@@ -46,7 +46,7 @@ export function weekItems(list, now, timeZone) {
 // Labels sit beside their mark, on either side. Given each mark's center `x` and its label's
 // width `w` in a track `width` wide, returns "right" or "left" for each one so that nothing
 // overlaps, or null if they do not fit. `items` come in order of x.
-export function placeDay(items, width, { mark = 18, gap = 9, between = 8 } = {}) {
+export function placeDay(items, width, { mark = 22, gap = 10, between = 8 } = {}) {
   const r = mark / 2;
   const place = (i, from) => {
     if (i === items.length) return [];

@@ -131,7 +131,8 @@ export const domainOf = (email) => (email.split("@")[1] || "").toLowerCase();
 export const labelOf = (a) => a.service || domainOf(a.email);
 
 // A short name for each account. Accounts that share a label also show what tells them apart:
-// the project, the part of the email before the @, or the whole email.
+// the project, the part of the email before the @, or the whole email. Without a service the
+// label is only the email domain, so what tells them apart replaces it.
 export function namesOf(accounts) {
   const labels = accounts.map(labelOf);
   const ways = [(a) => a.project, (a) => a.email.split("@")[0], (a) => a.email];
@@ -139,7 +140,7 @@ export function namesOf(accounts) {
     const same = accounts.filter((_, j) => labels[j].toLowerCase() === labels[i].toLowerCase());
     if (same.length === 1) return labels[i];
     const way = ways.find((w) => same.every(w) && new Set(same.map((x) => w(x).toLowerCase())).size === same.length);
-    return `${labels[i]} · ${way(a)}`;
+    return a.service ? `${labels[i]} · ${way(a)}` : way(a);
   });
 }
 

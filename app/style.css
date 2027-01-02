@@ -2,10 +2,12 @@
    renewal, and below it each of the next seven days goes one step down, from sand to violet.
 
    - Flat, matte color. The top terrace is the only light one, so it stands out from the calendar.
-   - Days are all the same height. Extra space goes to the top terrace.
+   - Days are all the same height. Extra space goes to the top terrace, and on short screens the
+     days shrink, so the page fits without scrolling.
    - Nothing floats over the calendar. Actions live in the top terrace.
    - Sheets are one more terrace, with the same curved edge, that rises from the bottom.
-   - Text has a contrast of at least 4.5:1 on its terrace, and targets measure 48 px. */
+   - Text has a contrast of at least 4.5:1 on its terrace, and targets measure 48 px
+     (44 px on the shortest screens). */
 
 @font-face {
   font-family: "Instrument Sans";
@@ -51,6 +53,7 @@
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 
+html, body { height: 100%; overflow: hidden; }
 html { background: var(--sand); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 body {
@@ -69,22 +72,30 @@ h1:focus, .sheet:focus { outline: none; }
 
 /* ---------- Terraces ---------- */
 
+/* Pinned to the screen instead of sized with vh: installed on iOS, 100dvh is taller than what
+   you see and left the page scrolling. It scrolls only if the content really does not fit. */
 .app {
-  position: relative;
+  position: fixed; inset: 0;
+  container-type: size;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow: clip;
+  overflow: hidden auto;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+.app::-webkit-scrollbar { display: none; }
+#week {
+  --day: clamp(2.75rem, (100cqh - 18.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 7, 4rem);
+  flex: none;
+  overflow-x: clip;
 }
 
 .top {
-  flex: 1 0 20rem;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: calc(1.25rem + env(safe-area-inset-top)) var(--side) calc(1.5rem + var(--overlap));
+  justify-content: flex-end;        /* the title stays next to the time it introduces */
+  padding: calc(1.25rem + env(safe-area-inset-top)) var(--side) calc(1.25rem + var(--overlap));
 }
 
 h1 {
@@ -104,6 +115,9 @@ h1 {
   display: flex;
   gap: 0.5rem;
 }
+
+/* With room to spare, the title sits below the bar and can use the whole width. */
+@container (min-height: 40rem) { h1 { padding-right: 0; } }
 
 .ico {
   flex: none;
@@ -129,14 +143,14 @@ svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-wi
 .hero { display: block; width: 100%; border-radius: 0.5rem; }
 .hero > span { display: block; font-size: 1.1875rem; }
 .hero > .hero-time {
-  font-size: clamp(4.25rem, min(22vw, 12vh), 8rem);
+  font-size: clamp(3.5rem, min(23cqw, 11.5cqh), 8rem);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.035em;
   white-space: nowrap;
 }
 .hero-time small { font-size: 0.3em; letter-spacing: 0; margin: 0 0.33em 0 0.14em; }
-.hero > .meter { height: 0.5rem; margin: 1.5rem 0 0.5rem; border-radius: 999px; background: color-mix(in srgb, currentColor 20%, transparent); overflow: hidden; }
+.hero > .meter { height: 0.5rem; margin: clamp(0.5rem, 2.4cqh, 1.5rem) 0 0.5rem; border-radius: 999px; background: color-mix(in srgb, currentColor 20%, transparent); overflow: hidden; }
 .meter i { display: block; width: var(--p, 0%); height: 100%; border-radius: inherit; background: currentColor; transition: width var(--spring-t) var(--spring); }
 
 /* ---------- Days ---------- */
@@ -146,11 +160,11 @@ svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-wi
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 6.25rem minmax(0, 1fr);
+  grid-template-columns: 4rem minmax(0, 1fr);
   align-items: center;
-  height: calc(4rem + var(--overlap));
+  height: calc(var(--day) + var(--overlap));
   margin-top: calc(-1 * var(--overlap));
-  padding: 0.25rem var(--side) var(--overlap);
+  padding: 0 var(--side) var(--overlap);
 }
 .day::before {
   content: "";
@@ -164,21 +178,21 @@ svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-wi
 .day:nth-child(4) { --b: var(--d3); }
 .day:nth-child(5) { --b: var(--d4); }
 .day:nth-child(6) { --b: var(--d5); }
-.day:nth-child(7) { --b: var(--d6); height: calc(4rem + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+.day:nth-child(7) { --b: var(--d6); height: calc(var(--day) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
 .day:nth-child(n + 4) { color: var(--cream); }
 .day h2 { font-size: 1.125rem; font-weight: 500; }
 
 /* Hours run left to right. --x is the hour, and the mark's center sits on it. */
-.track { position: relative; height: var(--tap); }
+.track { --tap: min(3rem, var(--day)); position: relative; height: var(--tap); font-size: 1.125rem; }
 .ev {
   position: absolute; top: 0; left: var(--x);
   display: flex; align-items: center;
-  gap: 9px;
+  gap: 10px;
   height: var(--tap);
   white-space: nowrap;
-  transform: translateX(-9px);
+  transform: translateX(-11px);
 }
-.ev.left { flex-direction: row-reverse; transform: translateX(calc(-100% + 9px)); }
+.ev.left { flex-direction: row-reverse; transform: translateX(calc(-100% + 11px)); }
 .ev.wide { left: 0; max-width: 100%; transform: none; }
 .in-row { display: flex; gap: 20px; }
 .in-row .ev { position: static; transform: none; }
@@ -193,17 +207,17 @@ svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-wi
 .mark {
   position: relative;
   flex: none;
-  width: 18px; height: 18px;
-  padding: 1.5px;
+  width: 22px; height: 22px;
+  padding: 2px;
   border: 2px solid currentColor;
   border-radius: 50%;
   background: conic-gradient(currentColor var(--p, 0%), transparent 0) content-box;
   transition: transform 300ms ease;
 }
 .mark.full { background: currentColor; }
-.mark.full::after { content: ""; position: absolute; inset: 5.5px 1.5px; border-radius: 1px; background: var(--b, var(--sand)); }
+.mark.full::after { content: ""; position: absolute; inset: 7px 2px; border-radius: 1px; background: var(--b, var(--sand)); }
 .mark.wait { background: none; }
-.mark.wait::after { content: ""; position: absolute; inset: 3px 4px; border: solid currentColor; border-width: 0 2px; }
+.mark.wait::after { content: ""; position: absolute; inset: 4px 5px; border: solid currentColor; border-width: 0 2.5px; }
 
 /* With an account picked, the others shrink to their mark. */
 .has-sel .ev:not(.sel) .label { opacity: 0; }
@@ -212,7 +226,7 @@ svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-wi
 /* ---------- Welcome (no accounts yet) ---------- */
 
 body:not(.empty) #welcome, body.empty #summary { display: none; }
-.welcome { align-items: flex-start; justify-content: center; }
+.welcome { align-items: flex-start; justify-content: center; gap: 0.75rem; }
 .welcome h1 { padding: 0; font-size: 2.25rem; }
 .welcome p { font-size: 1.1875rem; margin-bottom: 0.75rem; }
 .welcome .pill-btn { padding: 0 1.5rem; }
@@ -432,10 +446,11 @@ input[type="time"].pill::-webkit-datetime-edit-fields-wrapper { display: inline-
    views.js uses the same width to skip the placement. */
 @media (max-width: 19em) {
   .top { flex: none; }
+  #week { --day: auto; }
   h1 { padding: 3.25rem 0 0; }
   .hero > .hero-time { font-size: 3.25rem; white-space: normal; }
   .day, .day:nth-child(7) { grid-template-columns: 1fr; gap: 0.25rem; height: auto; padding-top: 1rem; padding-bottom: calc(1rem + var(--overlap)); }
-  .track { height: auto; }
+  .track { --tap: 3rem; height: auto; }
   .track:empty { display: none; }
   .ev { position: static; transform: none; max-width: 100%; height: auto; min-height: var(--tap); white-space: normal; }
   .label { flex-wrap: wrap; }

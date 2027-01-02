@@ -29,7 +29,7 @@ function select(id, from = null) {
   render();
   if (id) {
     $("hero-title").focus({ preventScroll: true });
-    scrollTo({ top: 0, behavior: "smooth" });
+    $("app").scrollTo({ top: 0, behavior: "smooth" });
   } else {
     (origin?.isConnected ? origin : $("hero")).focus({ preventScroll: true });
   }

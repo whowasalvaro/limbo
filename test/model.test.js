@@ -119,4 +119,5 @@ test("accounts that share a service are named by what tells them apart", () => {
   assert.deepEqual(namesOf([a("Claude", "ada@example.com", "thesis"), a("claude", "ada@example.org", "web")]), ["Claude · thesis", "claude · web"]);
   assert.deepEqual(namesOf([a("Claude", "ada@example.com", "thesis"), a("Claude", "alan@example.com")]), ["Claude · ada", "Claude · alan"]);
   assert.deepEqual(namesOf([a("Claude", "ada@example.com"), a("Claude", "ada@example.org")]), ["Claude · ada@example.com", "Claude · ada@example.org"]);
+  assert.deepEqual(namesOf([a(null, "ada@example.com"), a(null, "alan@example.com"), a(null, "zoe@example.org")]), ["ada", "alan", "example.org"]);
 });

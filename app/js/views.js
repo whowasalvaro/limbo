@@ -22,6 +22,7 @@ export function setDoc(doc) {
 export function invalidate() { weekBuilt = ""; }
 
 const hhmm = (sec) => `${pad(Math.floor(sec / 3600))}:${pad(Math.floor((sec % 3600) / 60))}`;
+const shortDay = (day, now) => (day ? strings().daysShort[(now.day + day) % 7] : t("today"));
 const dayName = (day, now) => (day ? cap(strings().days[(now.day + day) % 7]) : t("today"));
 
 const formatters = new Map();
@@ -84,13 +85,13 @@ function buildWeek(list, now) {
   weekBuilt = key;
   week = next;
   $("week").innerHTML = week.map((items, i) => `
-    <section class="day"><h2>${esc(dayName(i, now))}</h2><div class="track" data-day="${i}"></div></section>`).join("");
+    <section class="day"><h2 aria-label="${esc(dayName(i, now))}">${esc(shortDay(i, now))}</h2><div class="track" data-day="${i}"></div></section>`).join("");
   placeWeek();
 }
 
 // Each renewal sits at its hour, from left (00:00) to right (24:00). The labels are measured to
 // choose their side. Renewals too close for that go in a row, and if they do not fit in one
-// either, they share a button.
+// either, they share a button with their names or, at least, the first one.
 export function placeWeek() {
   const stacked = matchMedia("(max-width: 19em)").matches;       // very large text: style.css makes it a list
   document.querySelectorAll(".track").forEach((track) => {
@@ -105,10 +106,12 @@ export function placeWeek() {
     const sides = placeDay(at, width);
     if (sides) { els.forEach((el, i) => el.classList.toggle("left", sides[i] === "left")); return; }
     if (items.length === 1) { els[0].classList.add("wide"); return; }    // one long name: the whole track, cut short
-    if (at.reduce((sum, { w }) => sum + w + 27 + 20, -20) <= width) { track.classList.add("in-row"); return; }
+    if (at.reduce((sum, { w }) => sum + w + 32 + 20, -20) <= width) { track.classList.add("in-row"); return; }
+    const names = els.reduce((sum, el) => sum + el.querySelector("b").getBoundingClientRect().width + 26 + 8, 10);
+    const [name, rest] = names <= width ? [items.map((x) => x.a.name).join(", "), ""] : [items[0].a.name, t("more", { n: items.length - 1 })];
     const ids = [...new Set(items.map((x) => encodeURIComponent(x.a.id)))].join(" ");
     track.innerHTML = `<button type="button" class="ev wide ${items[0].kind ? "out" : ""}" data-open-day="${track.dataset.day}" data-ids="${ids}" aria-haspopup="dialog" aria-label="${esc(items.map(eventText).join("; "))}">
-      <span class="marks">${items.slice(0, 4).map(mark).join("")}</span><span class="label"><b>${esc(items[0].a.name)}</b><span>${esc(t("more", { n: items.length - 1 }))}</span></span></button>`;
+      <span class="marks">${items.slice(0, 4).map(mark).join("")}</span><span class="label"><b>${esc(name)}</b><span>${esc(rest)}</span></span></button>`;
   });
 }
 
